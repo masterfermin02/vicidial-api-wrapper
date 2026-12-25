@@ -53,7 +53,7 @@ This library is free and open source. I maintain it independently and am working
 
 If your company uses this library, you can support ongoing maintenance, sponsor a feature, or hire me for integration support. Sponsored improvements remain open source.
 
-**[Discuss sponsorship or support](mailto:masterfermin02@gmail.com)**
+**[VICIdial integration services](https://fperdomo.dev/vicidial)** · **[Sponsor on GitHub](https://github.com/sponsors/masterfermin02)** · **[Discuss sponsorship or support](mailto:masterfermin02@gmail.com)**
 
 ## Install
 Requires PHP 8.2
