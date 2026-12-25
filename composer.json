@@ -15,6 +15,12 @@
       "email": "masterfermin02@gmail.com"
     }
   ],
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/masterfermin02"
+    }
+  ],
   "require": {
     "php": "^8.2",
     "graham-campbell/guzzle-factory": "^5.0",
