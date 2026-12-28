@@ -1,6 +1,6 @@
 # Laravel integration
 
-Requires Laravel 11 or 12 (`illuminate/support ^11|^12`). The provider is auto-discovered.
+Requires Laravel 11, 12 or 13 (`illuminate/support ^11|^12|^13`). The provider is auto-discovered.
 
 ```sh
 composer require masterfermin02/vicidial-api-wrapper

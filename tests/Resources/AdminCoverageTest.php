@@ -83,6 +83,31 @@ final class AdminCoverageTest extends TestCase
         $this->assertSame($function, $transporter->query()['function']);
     }
 
+    public function test_every_function_has_a_response_variant(): void
+    {
+        $methods = array_map(
+            fn (\ReflectionMethod $method): string => $method->getName(),
+            (new \ReflectionClass(Admin::class))->getMethods(\ReflectionMethod::IS_PUBLIC),
+        );
+
+        foreach ($methods as $method) {
+            if ($method === '__construct' || str_ends_with($method, 'Response')) {
+                continue;
+            }
+
+            $this->assertContains($method.'Response', $methods);
+
+            $raw = new RecordingTransporter('SUCCESS: done - 1');
+            $dto = new RecordingTransporter('SUCCESS: done - 1');
+            $arguments = $method === 'version' ? [] : [['agent_user' => '1000']];
+
+            (new Admin($raw))->{$method}(...$arguments);
+            (new Admin($dto))->{$method.'Response'}(...$arguments);
+
+            $this->assertEquals($raw->query(), $dto->query(), $method);
+        }
+    }
+
     public function test_every_documented_non_agent_function_is_wrapped(): void
     {
         // Index of NON-AGENT_API.txt (vicidial.org/docs, updated 2026-11-02) plus the two

@@ -266,4 +266,15 @@ final class VicidialResponseParsingTest extends TestCase
         $this->assertSame('41200', $rows[1]['frt_sum_sec']);
         $this->assertSame('30', $rows[1]['handle_count']);
     }
+
+    public function test_pre_block_around_a_webserver_answer_is_not_an_html_page(): void
+    {
+        $body = "<PRE>Webserver Data:\nset.timezone: America/New_York\nphp version: 8.2.0\n</PRE>\n";
+        $response = VicidialResponse::from($body, ['Content-Type' => 'text/html; charset=utf-8'], 200);
+
+        $this->assertTrue($response->ok());
+        $this->assertSame('8.2.0', $response->get('php version'));
+        $this->assertSame($body, $response->raw());
+        $this->assertTrue(VicidialResponse::from('<pre><h1>Fatal error</h1></pre>')->failed());
+    }
 }

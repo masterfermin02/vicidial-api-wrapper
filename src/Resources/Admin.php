@@ -494,6 +494,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Add user. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function addUserResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'add_user';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Update user.
      *
      * @param  array<string, string>  $options
@@ -501,6 +513,18 @@ final class Admin implements AdminContract
     public function updateUser(array $options): string
     {
         return $this->makeApiRequest('update_user', $options);
+    }
+
+    /**
+     * Update user. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function updateUserResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'update_user';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -514,6 +538,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Add group alias. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function addGroupAliasResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'add_group_alias';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Add DNC phone.
      *
      * @param  array<string, string>  $options
@@ -521,6 +557,18 @@ final class Admin implements AdminContract
     public function addDncPhone(array $options): string
     {
         return $this->makeApiRequest('add_dnc_phone', $options);
+    }
+
+    /**
+     * Add DNC phone. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function addDncPhoneResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'add_dnc_phone';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -534,6 +582,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Add FPG phone. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function addFpgPhoneResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'add_fpg_phone';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Add phone.
      *
      * @param  array<string, string>  $options
@@ -541,6 +601,18 @@ final class Admin implements AdminContract
     public function addPhone(array $options): string
     {
         return $this->makeApiRequest('add_phone', $options);
+    }
+
+    /**
+     * Add phone. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function addPhoneResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'add_phone';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -554,6 +626,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Update phone. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function updatePhoneResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'update_phone';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Add phone alias.
      *
      * @param  array<string, string>  $options
@@ -561,6 +645,18 @@ final class Admin implements AdminContract
     public function addPhoneAlias(array $options): string
     {
         return $this->makeApiRequest('add_phone_alias', $options);
+    }
+
+    /**
+     * Add phone alias. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function addPhoneAliasResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'add_phone_alias';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -574,6 +670,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Update phone alias. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function updatePhoneAliasResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'update_phone_alias';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Refresh server.
      *
      * @param  array<string, string>  $options
@@ -581,6 +689,18 @@ final class Admin implements AdminContract
     public function serverRefresh(array $options): string
     {
         return $this->makeApiRequest('server_refresh', $options);
+    }
+
+    /**
+     * Refresh server. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function serverRefreshResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'server_refresh';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -594,6 +714,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Add list. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function addListResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'add_list';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Update list.
      *
      * @param  array<string, string>  $options
@@ -601,6 +733,18 @@ final class Admin implements AdminContract
     public function updateList(array $options): string
     {
         return $this->makeApiRequest('update_list', $options);
+    }
+
+    /**
+     * Update list. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function updateListResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'update_list';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -614,6 +758,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Get list information. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function listInfoResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'list_info';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Get list custom fields.
      *
      * @param  array<string, string>  $options
@@ -621,6 +777,18 @@ final class Admin implements AdminContract
     public function listCustomFields(array $options): string
     {
         return $this->makeApiRequest('list_custom_fields', $options);
+    }
+
+    /**
+     * Get list custom fields. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function listCustomFieldsResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'list_custom_fields';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -634,6 +802,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Check phone number. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function checkPhoneNumberResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'check_phone_number';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Get logged-in agents.
      *
      * @param  array<string, string>  $options
@@ -641,6 +821,18 @@ final class Admin implements AdminContract
     public function loggedInAgents(array $options): string
     {
         return $this->makeApiRequest('logged_in_agents', $options);
+    }
+
+    /**
+     * Get logged-in agents. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function loggedInAgentsResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'logged_in_agents';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -654,6 +846,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Get call status stats. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function callStatusStatsResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'call_status_stats';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Get call disposition report.
      *
      * @param  array<string, string>  $options
@@ -661,6 +865,18 @@ final class Admin implements AdminContract
     public function callDispoReport(array $options): string
     {
         return $this->makeApiRequest('call_dispo_report', $options);
+    }
+
+    /**
+     * Get call disposition report. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function callDispoReportResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'call_dispo_report';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -674,6 +890,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Update campaign. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function updateCampaignResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'update_campaign';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Add DID.
      *
      * @param  array<string, string>  $options
@@ -681,6 +909,18 @@ final class Admin implements AdminContract
     public function addDid(array $options): string
     {
         return $this->makeApiRequest('add_did', $options);
+    }
+
+    /**
+     * Add DID. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function addDidResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'add_did';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
@@ -694,6 +934,18 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Update DID. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function updateDidResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'update_did';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * Update CID group entry.
      *
      * @param  array<string, string>  $options
@@ -704,11 +956,34 @@ final class Admin implements AdminContract
     }
 
     /**
+     * Update CID group entry. Returns a VicidialResponse DTO.
+     *
+     * @param  array<string, string>  $options
+     */
+    public function updateCidGroupEntryResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'update_cid_group_entry';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
+    }
+
+    /**
      * @param  array<string, string>  $options
      */
     public function copyUser(array $options): string
     {
         return $this->makeApiRequest('copy_user', $options);
+    }
+
+    /**
+     * @param  array<string, string>  $options.  Returns a VicidialResponse DTO.
+     * @param  array<string, string>  $options
+     */
+    public function copyUserResponse(array $options): VicidialResponse
+    {
+        $options['function'] = 'copy_user';
+
+        return $this->requestResponse(self::ADMIN_URL, $options);
     }
 
     /**
