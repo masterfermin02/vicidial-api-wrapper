@@ -5,6 +5,19 @@ All notable changes to the Vicidial API Wrapper will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `...Response()` variants for the 23 `Admin` methods that lacked one (`addUser`, `updateList`, `loggedInAgents`, `callStatusStats`, ...). `AdminCoverageTest` enforces it.
+- Support for Guzzle 8, `psr/http-message` 2 and Laravel 13, so a new Laravel 13 application installs the package without downgrades. Guzzle 7 still works.
+
+### Fixed
+- `webserver` answers, which VICIdial wraps in `<PRE>`, were reported as an HTML error page. `Ping` and `php artisan vicidial:ping` failed on every real server because of it.
+- `Ping` no longer prints the API password that VICIdial repeats when it rejects a login, or that Guzzle includes in the URL of a network error.
+
+### Changed
+- `guzzlehttp/guzzle` (`^7.5|^8.0`) is a declared dependency, since `VicidialClient` uses it. The unused `graham-campbell/guzzle-factory` is removed.
+
 ## [4.3.0] - 2026-11-09
 
 ### Added

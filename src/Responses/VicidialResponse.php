@@ -64,14 +64,19 @@ final class VicidialResponse implements ResponseContract, Stringable
             return new self(self::STATUS_ERROR, $content, ['message' => 'Empty response body'], $requestId, $statusCode, $headers);
         }
 
-        $parsed = self::parseContent($content, $hasHeader);
+        // The Agent API `webserver` function wraps its plain-text answer in <PRE>...</PRE>
+        $body = preg_match('/^\s*<pre>(.*)<\/pre>\s*$/is', $content, $matches) === 1 && ! str_contains($matches[1], '<')
+            ? $matches[1]
+            : $content;
+
+        $parsed = self::parseContent($body, $hasHeader);
 
         // An HTML body is a login page, a proxy error page or a web-server error page, never
         // API output. The body decides: VICIdial's scripts may send a text/html Content-Type
         // for perfectly good plain-text answers, so the header only counts when the body is
         // not a shape we recognise.
         $unrecognised = array_keys($parsed) === ['result'];
-        if (self::looksLikeHtml($content) || ($unrecognised && str_contains($contentType, 'text/html'))) {
+        if (self::looksLikeHtml($body) || ($unrecognised && str_contains($contentType, 'text/html'))) {
             return new self(
                 self::STATUS_ERROR,
                 $content,
@@ -82,7 +87,7 @@ final class VicidialResponse implements ResponseContract, Stringable
             );
         }
 
-        $status = self::determineStatus($content, $statusCode);
+        $status = self::determineStatus($body, $statusCode);
 
         return new self($status, $content, $parsed, $requestId, $statusCode, $headers);
     }

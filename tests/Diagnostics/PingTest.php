@@ -39,7 +39,7 @@ final class PingTest extends TestCase
     {
         $client = self::client([
             self::text(self::VERSION),
-            self::text("Webserver Data:\nset.timezone: America/New_York\nserver name: www.vicidial.org"),
+            self::text("<PRE>Webserver Data:\nset.timezone: America/New_York\nserver name: www.vicidial.org\n</PRE>\n"),
             self::text(self::VERSION),
             self::text("TESTCAMP|Test Campaign|Y|---ALL---\nSALES|Sales|Y|---ALL---"),
         ]);
@@ -102,6 +102,23 @@ final class PingTest extends TestCase
         $this->assertFalse($report->ok());
         $this->assertStringContainsString('Connection refused', (string) $report->checks()[0]->explanation);
         $this->assertStringContainsString('TransportException', $report->checks()[0]->summary);
+    }
+
+    public function test_report_never_shows_the_password(): void
+    {
+        $url = 'http://vicidial.test/agc/api.php?user=6666&pass=secret&function=version';
+        $client = self::client([
+            new ConnectException("cURL error 28: timed out for {$url}", new Request('GET', $url)),
+            self::text("ERROR: Invalid Username/Password: |6666|secret|0|1|BAD|0|api|SELECT count(*) from vicidial_users where user='6666' and pass='secret';|"),
+            self::text(self::VERSION),
+            self::text('ERROR: Login incorrect, please try again: |6666|secret|BAD|'),
+        ]);
+
+        $report = (new Ping($client))->run();
+
+        $this->assertCount(3, $report->failures());
+        $this->assertStringNotContainsString('secret', $report->toText());
+        $this->assertStringContainsString('function=version', $report->toText());
     }
 
     public function test_explain_covers_credentials_api_access_and_fallback(): void
