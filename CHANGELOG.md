@@ -5,7 +5,7 @@ All notable changes to the Vicidial API Wrapper will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.4.0] - 2026-12-28
 
 ### Added
 - `...Response()` variants for the 23 `Admin` methods that lacked one (`addUser`, `updateList`, `loggedInAgents`, `callStatusStats`, ...). `AdminCoverageTest` enforces it.
@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `guzzlehttp/guzzle` (`^7.5|^8.0`) is a declared dependency, since `VicidialClient` uses it. The unused `graham-campbell/guzzle-factory` is removed.
+- Default `User-Agent` is `VicidialApi-PHP-Wrapper/4.4`.
 
 ## [4.3.0] - 2026-11-09
 

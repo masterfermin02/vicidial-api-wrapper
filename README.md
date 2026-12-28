@@ -113,6 +113,11 @@ $config = VicidialConfig::create(
 $client = VicidialClient::make($config);
 ```
 
+### 4.4.0 (2026-12-28)
+- Guzzle 8 and Laravel 13 support; Guzzle 7 still works
+- Every Admin function has a `...Response()` variant (23 were missing)
+- Fixed: `vicidial:ping` / `Diagnostics\Ping` reported a failure on every real server, and could print the API password
+
 ### 4.3.0 (2026-11-09)
 - New Non-Agent functions from the 2026-11-02 VICIdial docs: `usersList()` (`users_list`) and `agentDigitalStatsExport()` (`agent_digital_stats_export`, email/chat stats per agent per channel), each with a `...Response()` variant
 - `agent_stats_export` documents the new `channel` option (VOICE, EMAIL or CHAT)
