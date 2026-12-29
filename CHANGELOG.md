@@ -5,6 +5,23 @@ All notable changes to the Vicidial API Wrapper will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.4.1] - 2026-12-29
+
+### Security
+- The API password could appear in exception messages and in the PSR-3 log. VICIdial takes the password in the query string, and Guzzle 7 quotes the full URL when the server does not answer (timeout, refused connection, DNS or TLS error). It reached the message of `TransportException` and `RetryException`, their previous exceptions, and the `error` and `warning` log entries, in the Agent, Non-Agent and Remote Agent APIs. Passwords sent as parameters (`agent_pass`, `phone_pass`, `registration_password`) leaked the same way. All of them are now replaced with `***REDACTED***`.
+- The same cleaning covers HTTP errors on stream requests, a host that cannot be parsed, JSON error bodies that repeat the URL, and a `user:password@host` address in the request log.
+- `var_dump()`, `print_r()` and `dd()` of `VicidialConfig`, `VicidialClient` and `Factory` hide credentials, and PHP leaves them out of stack trace arguments (`#[SensitiveParameter]`).
+
+**Affected:** 1.0.1 to 4.4.0, when Guzzle 7 (or another HTTP client that quotes the URL in its errors) is installed. With Guzzle 8 network errors do not show the password.
+
+**What to do:** upgrade. If a request failed and its error or log went to a place others can read (a log service, an error tracker, a support ticket, an error page), change the password of the VICIdial API user and delete those entries. If the failed request was `add_user`, `update_user`, `add_phone` or similar, change the passwords it was setting too. If you cannot upgrade yet, do not log or show the message of `VicidialException`, and turn off the wrapper's logger (`VICIDIAL_LOG=false` in Laravel).
+
+### Fixed
+- `docs/VICIDIAL_API_GUIDE.md` and the integrations article read the new lead's ID from `fields()[2]`, which is the list ID. It is in `fields()[3]`.
+
+### Changed
+- A `VicidialException` keeps its class, code and previous exceptions; only the credentials in the messages change. The PSR-7 request inside the HTTP client's exception and the raw VICIdial body are not modified: see `docs/RELIABILITY_FEATURES.md`.
+
 ## [4.4.0] - 2026-12-28
 
 ### Added

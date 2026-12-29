@@ -113,6 +113,10 @@ $config = VicidialConfig::create(
 $client = VicidialClient::make($config);
 ```
 
+### 4.4.1 (2026-12-29)
+- **Security**: the API password no longer appears in exception messages or logs when a request fails with Guzzle 7. See the [CHANGELOG](CHANGELOG.md) for what to do if you share your logs
+- Fixed: the guide read the list ID instead of the lead ID after `add_lead`
+
 ### 4.4.0 (2026-12-28)
 - Guzzle 8 and Laravel 13 support; Guzzle 7 still works
 - Every Admin function has a `...Response()` variant (23 were missing)

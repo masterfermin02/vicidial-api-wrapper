@@ -184,7 +184,7 @@ Automatically redacted in logs:
 - `auth`, `token`
 - `secret`
 
-Shows as: `***REDACTED***`
+Shows as: `***REDACTED***`, in exception messages too (since 4.4.1)
 
 ## ⚡ What Gets Retried?
 

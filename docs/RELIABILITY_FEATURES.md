@@ -358,6 +358,15 @@ The wrapper **automatically redacts sensitive parameters** from logs:
 
 These appear as `***REDACTED***` in log output.
 
+Since 4.4.1 the same applies to error messages. VICIdial takes the password in the query string and some HTTP clients (Guzzle 7 among them) quote the whole URL in their errors, so the wrapper cleans the message of every exception, and of its previous exceptions, before it is logged or thrown. `var_dump()`, `print_r()` and `dd()` of the configuration and the client hide credentials too.
+
+Two things are left as they are, so do not log them:
+
+- the PSR-7 request inside the HTTP client's exception (`$e->getPrevious()->getRequest()`, and Guzzle's `getHandlerContext()`): it is the request that was sent, password included;
+- the body VICIdial returns (`raw()`, `message()`): when it rejects a login, VICIdial repeats the user and password it received.
+
+Web server access logs, on the VICIdial side or on a proxy, also hold the full URL. Use HTTPS and restrict access to them.
+
 ### Example: Comprehensive Setup
 
 ```php

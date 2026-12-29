@@ -65,7 +65,7 @@ Thrown when there are connection issues:
 - SSL/TLS errors
 - Any PSR-18 client exception
 
-The original PSR-18 exception is available via `getPrevious()`.
+The original PSR-18 exception is available via `getPrevious()`. Credentials in both messages are replaced with `***REDACTED***`; the request in `getPrevious()->getRequest()` still carries them.
 
 ```php
 use VicidialApi\Exceptions\TransportException;
