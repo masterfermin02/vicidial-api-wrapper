@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace VicidialApi;
 
 use Psr\Log\LoggerInterface;
+use SensitiveParameter;
 use VicidialApi\Exceptions\ConfigurationException;
 use VicidialApi\Logger\NullLogger;
+use VicidialApi\Support\Redactor;
 use VicidialApi\ValueObjects\RetryConfig;
 
 final class VicidialConfig
@@ -21,6 +23,7 @@ final class VicidialConfig
     public function __construct(
         private readonly string $host,
         private readonly string $user,
+        #[SensitiveParameter]
         private readonly string $pass,
         private readonly string $protocol = 'http',
         private readonly bool $verifyTls = true,
@@ -29,6 +32,7 @@ final class VicidialConfig
         private readonly bool $urlEncodeDefault = false,
         private readonly string $userAgent = self::DEFAULT_USER_AGENT,
         private readonly ?string $basicAuthUser = null,
+        #[SensitiveParameter]
         private readonly ?string $basicAuthPass = null,
         private readonly string $source = self::DEFAULT_SOURCE,
         private readonly ?RetryConfig $retryConfig = null,
@@ -54,6 +58,7 @@ final class VicidialConfig
     public static function create(
         string $host,
         string $user,
+        #[SensitiveParameter]
         string $pass,
         string $protocol = 'http',
         bool $verifyTls = true,
@@ -84,8 +89,10 @@ final class VicidialConfig
     public static function createWithBasicAuth(
         string $host,
         string $user,
+        #[SensitiveParameter]
         string $pass,
         string $basicAuthUser,
+        #[SensitiveParameter]
         string $basicAuthPass,
         string $protocol = 'http',
         bool $verifyTls = true,
@@ -126,7 +133,7 @@ final class VicidialConfig
      *
      * @param  array<string, mixed>  $config
      */
-    public static function fromArray(array $config, ?LoggerInterface $logger = null): self
+    public static function fromArray(#[SensitiveParameter] array $config, ?LoggerInterface $logger = null): self
     {
         $string = static fn (mixed $value, string $default = ''): string => is_scalar($value) ? (string) $value : $default;
         $int = static fn (mixed $value, int $default): int => is_numeric($value) ? (int) $value : $default;
@@ -263,5 +270,15 @@ final class VicidialConfig
     public function getBaseUri(): string
     {
         return $this->protocol.'://'.$this->host;
+    }
+
+    /**
+     * Keeps credentials out of var_dump(), print_r() and dd().
+     *
+     * @return array<int|string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return Redactor::values((array) $this);
     }
 }

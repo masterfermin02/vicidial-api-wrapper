@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace VicidialApi\ValueObjects\Transporter;
 
 use VicidialApi\Enums\Transporter\ContentType;
+use VicidialApi\Support\Redactor;
 use VicidialApi\ValueObjects\ApiKey;
 use VicidialApi\ValueObjects\BasicAuth;
 
@@ -76,5 +77,15 @@ final class Headers
     public function toArray(): array
     {
         return $this->headers;
+    }
+
+    /**
+     * Keeps credentials out of var_dump(), print_r() and dd().
+     *
+     * @return array<int|string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return Redactor::values((array) $this);
     }
 }

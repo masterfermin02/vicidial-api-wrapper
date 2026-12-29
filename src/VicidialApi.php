@@ -25,6 +25,7 @@ final class VicidialApi
     public static function create(
         string $baseUri,
         string $apiUser,
+        #[SensitiveParameter]
         string $apiPassword
     ): Client {
         return self::factory()
@@ -42,8 +43,10 @@ final class VicidialApi
     public static function createWithBasicAuth(
         string $baseUri,
         string $apiUser,
+        #[SensitiveParameter]
         string $apiPassword,
         string $username,
+        #[SensitiveParameter]
         string $password
     ): Client {
         return self::factory()

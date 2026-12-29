@@ -9,7 +9,9 @@ use Http\Discovery\Psr18ClientDiscovery;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use SensitiveParameter;
 use VicidialApi\Exceptions\ConfigurationException;
+use VicidialApi\Support\Redactor;
 use VicidialApi\Transporters\HttpTransporter;
 use VicidialApi\ValueObjects\ApiKey;
 use VicidialApi\ValueObjects\BasicAuth;
@@ -61,7 +63,7 @@ final class Factory
     /**
      * Sets the API key for the requests.
      */
-    public function withApiKey(string $apiKey): self
+    public function withApiKey(#[SensitiveParameter] string $apiKey): self
     {
         $this->apiKey = trim($apiKey);
 
@@ -75,7 +77,7 @@ final class Factory
         return $this;
     }
 
-    public function withApiPass(string $apiPass): self
+    public function withApiPass(#[SensitiveParameter] string $apiPass): self
     {
         $this->apiPass = trim($apiPass);
 
@@ -144,7 +146,7 @@ final class Factory
     /**
      * Adds a basic auth to the request.
      */
-    public function withBasicAuth(string $user, string $pass): self
+    public function withBasicAuth(string $user, #[SensitiveParameter] string $pass): self
     {
         $this->basicAuth = new BasicAuth($user, $pass);
 
@@ -213,5 +215,15 @@ final class Factory
         return function (RequestInterface $_): never {
             throw new ConfigurationException('To use stream requests you must provide a stream handler closure via the factory.');
         };
+    }
+
+    /**
+     * Keeps credentials out of var_dump(), print_r() and dd().
+     *
+     * @return array<int|string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return Redactor::values((array) $this);
     }
 }

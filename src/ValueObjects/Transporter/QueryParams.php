@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace VicidialApi\ValueObjects\Transporter;
 
+use VicidialApi\Support\Redactor;
+
 /**
  * @internal
  */
@@ -44,5 +46,15 @@ final class QueryParams
     public function toArray(): array
     {
         return $this->params;
+    }
+
+    /**
+     * Keeps credentials out of var_dump(), print_r() and dd().
+     *
+     * @return array<int|string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return Redactor::values((array) $this);
     }
 }
