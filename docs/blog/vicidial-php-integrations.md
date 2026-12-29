@@ -93,8 +93,8 @@ $response = $client->admin()->addLeadResponse(new AddLeadParameters(
 
 requireVicidialSuccess($response);
 
-// Successful add_lead data: phone number, list ID, lead ID, GMT offset.
-$leadId = $response->fields()[2] ?? null;
+// Successful add_lead data: phone number, API user, list ID, lead ID, GMT offset.
+$leadId = $response->fields()[3] ?? null;
 if ($leadId === null || !ctype_digit($leadId)) {
     throw new RuntimeException('Unexpected add_lead response.');
 }

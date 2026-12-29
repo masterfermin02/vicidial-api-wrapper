@@ -136,7 +136,7 @@ Laravel: `php artisan vicidial:ping`. See [docs/LARAVEL.md](LARAVEL.md).
 ```php
 $admin = $client->admin();
 $lead = $admin->addLeadResponse(['phone_number' => '3125551212', 'list_id' => '101', 'first_name' => 'Jane']);
-$leadId = $lead->fields()[2]; // "SUCCESS: add_lead LEAD HAS BEEN ADDED - 3125551212|101|<lead_id>|..." -> phone, list, lead_id
+$leadId = $lead->fields()[3]; // "SUCCESS: add_lead LEAD HAS BEEN ADDED - 3125551212|6666|101|<lead_id>|-5" -> phone, API user, list, lead_id, GMT offset
 $admin->hopperBulkInsert(['lead_ids' => $leadId, 'hopper_priority' => '50']);
 ```
 
