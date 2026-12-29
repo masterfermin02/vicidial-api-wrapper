@@ -13,6 +13,7 @@ use Psr\Http\Client\NetworkExceptionInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 use VicidialApi\Contracts\TransporterContract;
 use VicidialApi\Enums\Transporter\ContentType;
 use VicidialApi\Exceptions\RetryException;
@@ -20,6 +21,7 @@ use VicidialApi\Exceptions\TransportException;
 use VicidialApi\Exceptions\VicidialException;
 use VicidialApi\Logger\NullLogger;
 use VicidialApi\Responses\VicidialResponse;
+use VicidialApi\Support\Redactor;
 use VicidialApi\ValueObjects\RetryConfig;
 use VicidialApi\ValueObjects\Transporter\BaseUri;
 use VicidialApi\ValueObjects\Transporter\Headers;
@@ -46,10 +48,7 @@ final class HttpTransporter implements TransporterContract
      */
     public function requestObject(Payload $payload): Response
     {
-        $request = $payload->toRequest($this->baseUri, $this->headers, $this->queryParams);
-
-        // Log the request
-        $this->logRequest($request);
+        $request = $this->createRequest($payload);
 
         $response = $this->sendRequest(fn (): ResponseInterface => $this->client->sendRequest($request));
 
@@ -76,10 +75,7 @@ final class HttpTransporter implements TransporterContract
      */
     public function requestContent(Payload $payload): string
     {
-        $request = $payload->toRequest($this->baseUri, $this->headers, $this->queryParams);
-
-        // Log the request
-        $this->logRequest($request);
+        $request = $this->createRequest($payload);
 
         $response = $this->sendRequest(fn (): ResponseInterface => $this->client->sendRequest($request));
 
@@ -95,10 +91,7 @@ final class HttpTransporter implements TransporterContract
      */
     public function requestResponse(Payload $payload): VicidialResponse
     {
-        $request = $payload->toRequest($this->baseUri, $this->headers, $this->queryParams);
-
-        // Log the request
-        $this->logRequest($request);
+        $request = $this->createRequest($payload);
 
         $response = $this->sendRequest(fn (): ResponseInterface => $this->client->sendRequest($request));
 
@@ -123,10 +116,7 @@ final class HttpTransporter implements TransporterContract
      */
     public function requestStream(Payload $payload): ResponseInterface
     {
-        $request = $payload->toRequest($this->baseUri, $this->headers, $this->queryParams);
-
-        // Log the request
-        $this->logRequest($request);
+        $request = $this->createRequest($payload);
 
         $response = $this->sendRequest(fn () => ($this->streamHandler)($request));
 
@@ -136,50 +126,35 @@ final class HttpTransporter implements TransporterContract
     }
 
     /**
+     * Build the PSR-7 request and log it.
+     */
+    private function createRequest(Payload $payload): RequestInterface
+    {
+        try {
+            $request = $payload->toRequest($this->baseUri, $this->headers, $this->queryParams);
+        } catch (Throwable $throwable) {
+            // A host that cannot be parsed is reported with the whole URL
+            throw Redactor::exception($throwable);
+        }
+
+        $this->logRequest($request);
+
+        return $request;
+    }
+
+    /**
      * Log the outgoing request with sanitized parameters.
      */
     private function logRequest(RequestInterface $request): void
     {
         $uri = $request->getUri();
-        $queryString = $uri->getQuery();
-
-        // Parse and sanitize query parameters
-        parse_str($queryString, $params);
-        $sanitizedParams = $this->sanitizeParams($params);
+        parse_str($uri->getQuery(), $params);
 
         $this->logger->debug('Vicidial API request initiated', [
             'method' => $request->getMethod(),
-            'uri' => (string) $uri->withQuery(''), // URL without query string
-            'params' => $sanitizedParams,
+            'uri' => Redactor::text((string) $uri->withQuery('')), // URL without query string
+            'params' => Redactor::values($params),
         ]);
-    }
-
-    /**
-     * Sanitize sensitive parameters for logging.
-     *
-     * @param  array<int|string, mixed>  $params
-     * @return array<int|string, mixed>
-     */
-    private function sanitizeParams(array $params): array
-    {
-        $sensitiveKeys = ['pass', 'password', 'api_key', 'auth', 'token', 'secret'];
-        $sanitized = [];
-
-        foreach ($params as $key => $value) {
-            $lowerKey = strtolower((string) $key);
-            $isSensitive = false;
-
-            foreach ($sensitiveKeys as $sensitiveKey) {
-                if (str_contains($lowerKey, $sensitiveKey)) {
-                    $isSensitive = true;
-                    break;
-                }
-            }
-
-            $sanitized[$key] = $isSensitive ? '***REDACTED***' : $value;
-        }
-
-        return $sanitized;
     }
 
     /**
@@ -192,6 +167,9 @@ final class HttpTransporter implements TransporterContract
      * fails with an exception a RetryException (attempts > 1) or TransportException
      * (single attempt) is thrown; when a non-throwing client keeps answering with an
      * error status the last response is returned so the caller can inspect it.
+     *
+     * Exceptions are cleaned before anything reads them, so no credential reaches the
+     * log, the exception thrown here or its previous exceptions.
      */
     private function sendRequest(Closure $callable): ResponseInterface
     {
@@ -210,6 +188,7 @@ final class HttpTransporter implements TransporterContract
             try {
                 $response = $callable();
             } catch (ClientExceptionInterface $clientException) {
+                Redactor::exception($clientException);
                 $duration = round((microtime(true) - $startTime) * 1000, 2);
 
                 // HTTP error status delivered as an exception (Guzzle: 4xx ClientException, 5xx ServerException)
@@ -257,6 +236,8 @@ final class HttpTransporter implements TransporterContract
                 ]);
 
                 $this->throwFinal($clientException, $attempt);
+            } catch (Throwable $throwable) {
+                throw Redactor::exception($throwable);
             }
 
             $duration = round((microtime(true) - $startTime) * 1000, 2);
@@ -366,7 +347,7 @@ final class HttpTransporter implements TransporterContract
                 }
 
                 throw new VicidialException(
-                    $message,
+                    Redactor::text($message),
                     (int) ($response['error']['code'] ?? 0)
                 );
             }

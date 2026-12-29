@@ -10,6 +10,7 @@ use VicidialApi\Client;
 use VicidialApi\Exceptions\RetryException;
 use VicidialApi\Exceptions\TransportException;
 use VicidialApi\Responses\VicidialResponse;
+use VicidialApi\Support\Redactor;
 use VicidialApi\VicidialClient;
 
 /**
@@ -47,7 +48,7 @@ final class Ping
      */
     public static function explain(VicidialResponse $response): string
     {
-        $message = $response->message() ?? $response->raw();
+        $message = Redactor::text($response->message() ?? $response->raw());
         $upper = strtoupper($message);
         $statusCode = $response->statusCode();
 
@@ -99,7 +100,7 @@ final class Ping
      */
     public static function explainException(Throwable $exception): string
     {
-        $message = $exception->getMessage();
+        $message = Redactor::text($exception->getMessage());
         $lower = strtolower($message);
 
         if ($exception instanceof RetryException) {
@@ -132,19 +133,6 @@ final class Ping
     }
 
     /**
-     * VICIdial repeats the password when it rejects a login ("Login incorrect...: |user|password|BAD|",
-     * plus the SQL it ran in the Agent API) and Guzzle puts the full URL in its messages.
-     */
-    private function withoutPassword(string $text): string
-    {
-        return (string) preg_replace(
-            ['/((?:Invalid Username\/Password|Login incorrect[^:|]*): \|[^|\n]*\|)[^|\n]*/i', "/(\\bpass(?:_hash)?=')[^']*/", '/([?&]pass=)[^&\s]*/'],
-            '$1***REDACTED***',
-            $text,
-        );
-    }
-
-    /**
      * @param  Closure(): VicidialResponse  $call
      */
     private function probe(string $name, string $function, Closure $call): EndpointCheck
@@ -152,14 +140,14 @@ final class Ping
         try {
             $response = $call();
         } catch (Throwable $exception) {
-            return EndpointCheck::failed($name, $function, $this->withoutPassword($exception::class.': '.$exception->getMessage()), $this->withoutPassword(self::explainException($exception)));
+            return EndpointCheck::failed($name, $function, Redactor::text($exception::class.': '.$exception->getMessage()), self::explainException($exception));
         }
 
         if ($response->ok()) {
             return EndpointCheck::passed($name, $function, $this->summarize($function, $response), $response);
         }
 
-        return EndpointCheck::failed($name, $function, $this->withoutPassword($response->message() ?? $response->raw()), $this->withoutPassword(self::explain($response)), $response);
+        return EndpointCheck::failed($name, $function, Redactor::text($response->message() ?? $response->raw()), self::explain($response), $response);
     }
 
     private function summarize(string $function, VicidialResponse $response): string
